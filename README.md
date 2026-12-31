@@ -158,4 +158,4 @@ more file in `i18n/`.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Made by [Robson Cassiano](https://eu.robsoncassiano.software/).
