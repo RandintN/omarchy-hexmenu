@@ -82,7 +82,9 @@ Item {
   }
 
   // Lets the overlay leave the screen first, so that a window action finds
-  // its window focused and a capture doesn't show the menu.
+  // its window focused and a capture doesn't show the menu. The shell unloads
+  // the plugin, this timer included, as soon as it is told the menu is
+  // closed, so it is told only once the action has run.
   Timer {
     id: afterClose
     interval: 60
@@ -90,6 +92,7 @@ Item {
       var item = root.pending
       root.pending = null
       if (item) root.execute(item)
+      if (!root.opened) root.dismiss()
     }
   }
 
@@ -112,7 +115,7 @@ Item {
       onPicked: function(item) {
         if (item.repeat) { root.execute(item); return }
         root.pending = item
-        root.dismiss()
+        root.close()
         afterClose.restart()
       }
     }
