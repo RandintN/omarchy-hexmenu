@@ -2,6 +2,7 @@
 
 A seven-hexagon command menu for the Omarchy shell. Every action is two keys
 away on the right-hand home row, and a fuzzy search reaches all of them at once.
+*System > Click* opens a grid for clicking anywhere on the screen without a mouse.
 
 ![HexMenu's root layer beside a search for "vol"](preview.png)
 
@@ -43,6 +44,37 @@ With the mouse, left click runs a tile, right click goes back, and a click
 beside the tiles closes the menu. Volume, brightness, media and next/previous
 actions keep the menu open so they can be repeated.
 
+## Clicking without a mouse
+
+*Click*, under *System*, covers the screen with a grid of four quarters. Each
+key keeps one quarter and moves the pointer to its middle; the labels show two
+keys ahead. After six keys, or sooner on a small screen, the area is small
+enough and it clicks by itself. The grid turns to the theme's urgent color when
+the next quarter will click.
+
+| Key | Action |
+|---|---|
+| `H` `J` `K` `L` | Top left, top right, bottom left, bottom right |
+| `Shift` or `Ctrl` + quarter | Right or left click there at once |
+| Arrows | Adjust by 10 px, or 2 px with `Shift`; hold to repeat |
+| `Space` | Left click |
+| `Enter`, `M` | Right click, middle click |
+| `V` | Mark where a drag starts; then pick where it ends and press `V` or `Space` |
+| `Tab` | Leave the pointer there without clicking |
+| `BackSpace`, `R` | Undo one quarter, start over |
+| `Esc` or `Super` | Cancel and put the pointer back |
+
+To open the grid with a key of its own:
+
+```lua
+o.bind("SUPER + SEMICOLON", "Click without a mouse", [[omarchy-shell shell toggle robson.hexmenu '{"mode":"grid"}']])
+```
+
+![The grid at its first step](grid.png)
+
+It works on the focused monitor. Dragging uses Omarchy's own
+`omarchy agent computer drag`.
+
 ## Your own actions
 
 Put them in `~/.config/omarchy/hexmenu.json`, which the plugin only reads. Each
@@ -60,7 +92,8 @@ as it was. The file is applied as soon as it is saved.
       "I": { "label": "Center", "icon": "󰘖", "hypr": "hl.dsp.window.center()" }
     },
     "media": { "J": null }
-  }
+  },
+  "grid": { "nudge": 5 }
 }
 ```
 
@@ -70,6 +103,7 @@ as it was. The file is applied as soon as it is saved.
 | `hypr` | A Hyprland dispatch expression |
 | `open` | The layer to show; any new name makes a new layer |
 | `search` | `true` starts the search |
+| `grid` | `true` starts the pointer grid |
 | `label`, `icon` | Text and Nerd Font glyph; a new slot needs a label |
 | `repeat` | `true` keeps the menu open and lets a held key repeat |
 | `words` | Extra search terms |
@@ -78,6 +112,15 @@ The built-in layers are `root`, `windows`, `workspaces`, `apps`, `system`,
 `capture` and `media`. `null` empties a slot. Entries with mistakes are skipped
 and reported in the shell's log. The file can start any program you name in it,
 so treat it like your Hyprland bindings.
+
+The optional `grid` object adjusts the pointer grid:
+
+| Field | Default | Meaning |
+|---|---|---|
+| `cells` | `"HJKL"` | Keys for the four quarters; `M`, `V` and `R` are taken |
+| `nudge` | `10` | Pixels per arrow key |
+| `autoClick` | `24` | Click by itself once the area is this many pixels high or wide; `0` turns it off |
+| `maxDepth` | `6` | Click by itself after this many quarters; `0` turns it off |
 
 ## Dependencies
 
@@ -101,6 +144,7 @@ Then delete the binding from `~/.config/hypr/bindings.lua`, and
 
 ```bash
 node tests/menu.test.cjs
+node tests/grid.test.cjs
 omarchy plugin validate .
 ```
 

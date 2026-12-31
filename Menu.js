@@ -7,6 +7,7 @@ var SLOTS = ["K", "I", "O", "L", ".", ",", "J"]
 // An action does one of:
 //   open: "layer"      shows another layer
 //   search: true       starts the search
+//   grid: true         starts the pointer grid
 //   run: ["cmd", ...]  starts a program, never through a shell
 //   hypr: "expr"       dispatches a Hyprland expression
 // repeat keeps the menu open, and lets a held key fire again. words are extra
@@ -52,7 +53,7 @@ var DEFAULTS = {
     "K": { id: "sys.themes", icon: "󰏘", run: ["omarchy-menu", "toggle", "appearance.theme"], words: "appearance colors" },
     "I": { id: "sys.bright_up", icon: "󰃠", run: ["omarchy-brightness-display", "+5%"], repeat: true, words: "brightness" },
     "O": { id: "sys.bright_down", icon: "󰃞", run: ["omarchy-brightness-display", "5%-"], repeat: true, words: "brightness" },
-    "L": { id: "sys.idle", icon: "󰅶", run: ["omarchy-toggle-idle"], words: "caffeine sleep idle" },
+    "L": { id: "sys.click", icon: "󰆿", grid: true, words: "mouse pointer cursor grid" },
     ".": { id: "sys.network", icon: "󰤨", run: ["omarchy-shell", "shell", "toggle", "omarchy.network"], words: "wifi internet" },
     ",": { id: "sys.lock", icon: "󰌾", run: ["omarchy-system-lock"], words: "screen" },
     "J": { id: "sys.nightlight", icon: "󰖔", run: ["omarchy-toggle-nightlight"], words: "blue light" }
@@ -84,6 +85,7 @@ function isText(value, max) { return typeof value === "string" && value.length >
 function actionOf(entry) {
   if (isText(entry.open, 40)) return { open: entry.open }
   if (entry.search === true) return { search: true }
+  if (entry.grid === true) return { grid: true }
   if (isText(entry.hypr, 1000)) return { hypr: entry.hypr }
   if (Array.isArray(entry.run) && entry.run.length > 0 && entry.run.length <= 64
       && entry.run.every(function(arg) { return typeof arg === "string" && arg.length <= 4000 }) && entry.run[0])
@@ -93,7 +95,8 @@ function actionOf(entry) {
 
 // The defaults with the user's file laid over them, slot by slot. An entry
 // keeps what it leaves out (label, icon, repeat) from the slot it replaces;
-// null empties the slot. Returns { menu, problems }.
+// null empties the slot. Returns { menu, grid, problems }, with grid as it
+// stands in the file.
 function build(text) {
   var menu = {}, problems = []
   for (var name in DEFAULTS) menu[name] = Object.assign({}, DEFAULTS[name])
@@ -101,7 +104,9 @@ function build(text) {
 
   var file
   try { file = JSON.parse(text) } catch (e) { return { menu: menu, problems: ["not valid JSON: " + e.message] } }
-  if (!isObject(file) || !isObject(file.menu)) return { menu: menu, problems: ["needs a \"menu\" object"] }
+  if (!isObject(file)) return { menu: menu, problems: ["not an object"] }
+  if (file.menu !== undefined && !isObject(file.menu)) problems.push("menu: not an object")
+  if (!isObject(file.menu)) return { menu: menu, grid: file.grid, problems: problems }
 
   Object.keys(file.menu).slice(0, 50).forEach(function(layer) {
     var slots = file.menu[layer]
@@ -113,7 +118,7 @@ function build(text) {
       if (entry === null) { delete target[slot]; return }
       if (!isObject(entry)) { problems.push(where + ": not an object"); return }
       var before = target[slot] || {}, action = actionOf(entry)
-      if (!action) { problems.push(where + ": needs run, hypr, open or search"); return }
+      if (!action) { problems.push(where + ": needs run, hypr, open, search or grid"); return }
       if (!isText(entry.label, 60) && !before.id) { problems.push(where + ": needs a label"); return }
       var next = Object.assign({
         id: before.id || "", icon: isText(entry.icon, 4) ? entry.icon : before.icon || "",
@@ -128,7 +133,7 @@ function build(text) {
     var opens = menu[from][at].open
     if (opens && !isObject(menu[opens])) { problems.push(from + "." + at + ": no layer named " + opens); delete menu[from][at] }
   }
-  return { menu: menu, problems: problems }
+  return { menu: menu, grid: file.grid, problems: problems }
 }
 
 // The programs the menu starts, each once.

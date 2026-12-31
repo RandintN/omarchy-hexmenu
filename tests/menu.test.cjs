@@ -12,6 +12,7 @@ const find = (words, query) => plain(M.search(indexIn(words), query, 7)).map(hit
 // Every default is labelled in both languages, and nothing is left over.
 assert.deepEqual(Object.keys(en).sort(), Object.keys(pt).sort())
 for (const layer of Object.values(M.DEFAULTS)) for (const item of Object.values(layer)) assert(en[item.id], item.id)
+assert.equal(find(pt, "mouse")[0], "sys.click")
 assert.equal(Object.values(M.DEFAULTS).every(layer => Object.keys(layer).length === 7), true)
 
 // The search covers every submenu, whatever the language, accents or gaps.
@@ -40,12 +41,15 @@ assert.equal(built.menu.root.J, undefined)
 assert.equal(built.menu.root.I, undefined)
 assert.equal(built.menu.system.I.id, "sys.bright_up")
 assert.equal(built.menu.system.I.repeat, true)
-assert.equal(built.menu.system.L.id, "sys.idle")
+assert.equal(built.menu.system.L.id, "sys.click")
 assert.equal(built.problems.length, 3)
 assert(M.search(indexIn(en, built.menu), "hello", 7).length)
 assert.equal(M.DEFAULTS.root.K.search, true)
 assert.equal(M.build("{oops").problems.length, 1)
 assert.equal(M.build("[]").problems.length, 1)
+assert.deepEqual(plain(M.build('{"grid":{"nudge":5}}').grid), { nudge: 5 })
+assert.equal(M.build('{"grid":{"nudge":5}}').problems.length, 0)
+assert.equal(M.build('{"menu":{"root":{"K":{"grid":true}}}}').menu.root.K.grid, true)
 assert(M.programs(built.menu).includes("hexgrid"))
 // Layers that open each other end.
 const loop = M.build(JSON.stringify({ menu: { apps: { K: { label: "Loop", open: "root" } } } }))

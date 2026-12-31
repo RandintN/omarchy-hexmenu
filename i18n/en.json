@@ -49,8 +49,10 @@
   "hint.footer": "/ or Space: search  |  BackSpace: back  |  Esc / Super: close",
   "search": "Search",
   "app.launcher": "Launcher",
-  "sys.idle": "Stay Awake",
   "search.placeholder": "Search every action…",
   "search.empty": "No matches",
-  "hint.search": "Enter: run  |  Tab / arrows: choose  |  Esc: back"
+  "hint.search": "Enter: run  |  Tab / arrows: choose  |  Esc: back",
+  "sys.click": "Click",
+  "hint.grid": "%1: quarter  |  Arrows: adjust  |  Space: click  |  Enter: right click  |  V: drag  |  Esc: cancel",
+  "hint.drag": "%1: quarter  |  Arrows: adjust  |  V or Space: drag to here  |  Esc: cancel"
 }

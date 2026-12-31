@@ -49,8 +49,10 @@
   "hint.footer": "/ ou Espaço: buscar  |  BackSpace: voltar  |  Esc / Super: fechar",
   "search": "Buscar",
   "app.launcher": "Lançador",
-  "sys.idle": "Manter ativo",
   "search.placeholder": "Buscar em todas as ações…",
   "search.empty": "Nada encontrado",
-  "hint.search": "Enter: executar  |  Tab / setas: escolher  |  Esc: voltar"
+  "hint.search": "Enter: executar  |  Tab / setas: escolher  |  Esc: voltar",
+  "sys.click": "Clicar",
+  "hint.grid": "%1: quadrante  |  Setas: ajustar  |  Espaço: clicar  |  Enter: botão direito  |  V: arrastar  |  Esc: cancelar",
+  "hint.drag": "%1: quadrante  |  Setas: ajustar  |  V ou Espaço: arrastar até aqui  |  Esc: cancelar"
 }
