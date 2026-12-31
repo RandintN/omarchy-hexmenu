@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "robson.hexmenu",
+  "name": "HexMenu",
+  "version": "1.1.0",
+  "author": "Robson Cassiano",
+  "license": "MIT",
+  "description": "Seven-hexagon command menu driven by the home row or the mouse, with fuzzy search across every submenu.",
+  "kinds": ["overlay"],
+  "entryPoints": { "overlay": "HexMenu.qml" }
+}

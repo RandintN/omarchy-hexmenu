@@ -1,0 +1,120 @@
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
+import Quickshell.Wayland
+import qs.Commons
+import "Menu.js" as Menu
+
+// The overlay window and everything that touches the system: the user's menu
+// file, which programs are installed, and running what was picked. HexView
+// draws the menu and handles its keys.
+Item {
+  id: root
+
+  // Injected by omarchy-shell before open() is called.
+  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
+  property var shell: null
+  property var manifest: null
+
+  property bool opened: false
+  property var menu: Menu.build("").menu
+  property var missing: ({})
+  property var pending: null
+
+  readonly property string tiledLayout: {
+    var workspace = Hyprland.focusedWorkspace
+    return String((workspace && workspace.lastIpcObject && workspace.lastIpcObject.tiledLayout) || "")
+  }
+
+  function open(payloadJson) {
+    Hyprland.refreshWorkspaces()
+    view.reset()
+    root.opened = true
+    Qt.callLater(view.takeFocus)
+    return "ok"
+  }
+
+  // Called by the shell; dismiss() is the way out from in here, so that the
+  // shell knows the menu is closed.
+  function close() { root.opened = false }
+
+  function dismiss() {
+    root.close()
+    if (root.shell && typeof root.shell.hide === "function")
+      root.shell.hide((root.manifest && root.manifest.id) || "robson.hexmenu")
+  }
+
+  function execute(item) {
+    if (item.hypr) Hyprland.dispatch(item.hypr)
+    else if (item.run) Quickshell.execDetached(item.run)
+  }
+
+  function loadMenu(text) {
+    var built = Menu.build(text)
+    built.problems.forEach(function(problem) { console.warn("HexMenu: hexmenu.json: " + problem) })
+    root.menu = built.menu
+    probe.running = false
+    probe.command = ["sh", "-c", "for c; do command -v -- \"$c\" >/dev/null 2>&1 || printf '%s\\n' \"$c\"; done", "sh"]
+      .concat(Menu.programs(built.menu))
+    probe.running = true
+  }
+
+  FileView {
+    path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/omarchy/hexmenu.json"
+    watchChanges: true
+    printErrors: false
+    onLoaded: root.loadMenu(text())
+    onLoadFailed: root.loadMenu("")
+    onFileChanged: reload()
+  }
+
+  // Prints the programs that aren't installed; their tiles are dimmed.
+  Process {
+    id: probe
+    stdout: StdioCollector {
+      onStreamFinished: {
+        var next = {}
+        text.split("\n").forEach(function(name) { if (name) next[name] = true })
+        root.missing = next
+      }
+    }
+  }
+
+  // Lets the overlay leave the screen first, so that a window action finds
+  // its window focused and a capture doesn't show the menu.
+  Timer {
+    id: afterClose
+    interval: 60
+    onTriggered: {
+      var item = root.pending
+      root.pending = null
+      if (item) root.execute(item)
+    }
+  }
+
+  PanelWindow {
+    visible: root.opened
+    anchors { top: true; bottom: true; left: true; right: true }
+    color: "transparent"
+    WlrLayershell.namespace: "omarchy-hexmenu"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    exclusionMode: ExclusionMode.Ignore
+
+    HexView {
+      id: view
+      anchors.fill: parent
+      menu: root.menu
+      missing: root.missing
+      tiledLayout: root.tiledLayout
+      onDismissed: root.dismiss()
+      onPicked: function(item) {
+        if (item.repeat) { root.execute(item); return }
+        root.pending = item
+        root.dismiss()
+        afterClose.restart()
+      }
+    }
+  }
+}
