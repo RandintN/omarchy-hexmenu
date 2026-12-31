@@ -54,4 +54,16 @@ assert(M.programs(built.menu).includes("hexgrid"))
 // Layers that open each other end.
 const loop = M.build(JSON.stringify({ menu: { apps: { K: { label: "Loop", open: "root" } } } }))
 assert(indexIn(en, loop.menu).length < 60)
+// Names every object already has are refused, as a layer and as a target.
+for (const name of ["__proto__", "constructor", "toString"]) {
+  const bad = M.build(`{"menu":{"${name}":{"K":{"label":"x","run":["y"]}},"root":{"J":{"open":"${name}"}}}}`)
+  assert.equal(bad.problems.length, 2, name)
+  assert.equal(bad.menu.root.J, undefined)
+  assert.equal(vm.runInContext("({}).K", M), undefined)
+}
+
+// An oversized file is not parsed; the defaults stay.
+const huge = M.build(`{"menu":{"root":{"K":null}}}${" ".repeat(M.MAX_FILE)}`)
+assert.equal(huge.problems.length, 1)
+assert(huge.menu.root.K)
 console.log("ok")

@@ -57,7 +57,7 @@ FocusScope {
   function labelOf(item) { return item.label || strings.t(item.id) }
 
   function available(item) {
-    if (item.run && missing[item.run[0]]) return false
+    if (item.run && missing[item.run[0]] === true) return false
     return !item.layout || !tiledLayout || item.layout === tiledLayout
   }
 

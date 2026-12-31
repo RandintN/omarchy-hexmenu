@@ -110,7 +110,7 @@ as it was. The file is applied as soon as it is saved.
 
 The built-in layers are `root`, `windows`, `workspaces`, `apps`, `system`,
 `capture` and `media`. `null` empties a slot. Entries with mistakes are skipped
-and reported in the shell's log. The file can start any program you name in it,
+and reported in the shell's log, and a file over 256 KiB is ignored. The file can start any program you name in it,
 so treat it like your Hyprland bindings.
 
 The optional `grid` object adjusts the pointer grid:
@@ -145,8 +145,13 @@ Then delete the binding from `~/.config/hypr/bindings.lua`, and
 ```bash
 node tests/menu.test.cjs
 node tests/grid.test.cjs
+tests/lint.sh
+tests/load.sh
 omarchy plugin validate .
 ```
+
+`lint.sh` runs Qt's `qmllint`; `load.sh` opens the whole plugin off screen, in a
+Quickshell of its own. Both need Omarchy.
 
 The interface is in English and Brazilian Portuguese; add a language with one
 more file in `i18n/`.

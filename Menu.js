@@ -78,6 +78,9 @@ var DEFAULTS = {
   }
 }
 
+// Longest hexmenu.json that is read, in characters.
+var MAX_FILE = 256 * 1024
+
 function isObject(value) { return !!value && typeof value === "object" && !Array.isArray(value) }
 function isText(value, max) { return typeof value === "string" && value.length > 0 && value.length <= max }
 
@@ -102,6 +105,8 @@ function build(text) {
   for (var name in DEFAULTS) menu[name] = Object.assign({}, DEFAULTS[name])
   if (!String(text || "").trim()) return { menu: menu, problems: problems }
 
+  if (text.length > MAX_FILE) return { menu: menu, problems: ["longer than " + MAX_FILE + " characters"] }
+
   var file
   try { file = JSON.parse(text) } catch (e) { return { menu: menu, problems: ["not valid JSON: " + e.message] } }
   if (!isObject(file)) return { menu: menu, problems: ["not an object"] }
@@ -109,6 +114,8 @@ function build(text) {
   if (!isObject(file.menu)) return { menu: menu, grid: file.grid, problems: problems }
 
   Object.keys(file.menu).slice(0, 50).forEach(function(layer) {
+    // Such as __proto__, which would change every object in the shell.
+    if (layer in Object.prototype) { problems.push(layer + ": not a usable layer name"); return }
     var slots = file.menu[layer]
     if (!isObject(slots)) { problems.push(layer + ": not an object"); return }
     var target = menu[layer] = menu[layer] || {}
@@ -131,7 +138,7 @@ function build(text) {
   })
   for (var from in menu) for (var at in menu[from]) {
     var opens = menu[from][at].open
-    if (opens && !isObject(menu[opens])) { problems.push(from + "." + at + ": no layer named " + opens); delete menu[from][at] }
+    if (opens && !Object.prototype.hasOwnProperty.call(menu, opens)) { problems.push(from + "." + at + ": no layer named " + opens); delete menu[from][at] }
   }
   return { menu: menu, grid: file.grid, problems: problems }
 }
